@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<!-- simran-web-v1 -->
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1020">
+<meta name="referrer" content="no-referrer">
+<title>सिमरन AI</title>
+<style>
+:root{--bg:#0d1020;--side:#0a0c18;--card:#151a30;--card2:#1b2140;--line:#262d52;--text:#e9ecff;--mute:#9aa2c8;--acc:#8b7bff;--acc2:#3fd0ff;--you:#24305e;--ok:#3ddc97;--bad:#ff6b7f;--r:14px}
+body.light{--bg:#f6f5fb;--side:#eceaf6;--card:#ffffff;--card2:#f0eefa;--line:#dcd8ee;--text:#1d1b2c;--mute:#6b6886;--you:#e3defd}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari","Nirmala UI",Roboto,sans-serif;font-size:16px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:flex;height:100dvh;overflow:hidden}
+/* बगल वाली पट्टी */
+.side{width:272px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 14px 10px}
+.logo{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:conic-gradient(from 200deg,var(--acc),var(--acc2),var(--acc));box-shadow:0 0 14px #8b7bff66}
+.brand b{font-size:18px;letter-spacing:.3px}
+.brand small{display:block;color:var(--mute);font-size:12px}
+.newbtn{margin:6px 12px 8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:left;display:flex;gap:8px;align-items:center}
+.newbtn:hover{border-color:var(--acc)}
+.nav{display:flex;flex-direction:column;gap:2px;padding:0 8px 6px}
+.nav button{background:none;border:0;padding:9px 10px;border-radius:10px;text-align:left;color:var(--mute)}
+.nav button.on,.nav button:hover{background:var(--card2);color:var(--text)}
+.hd{padding:10px 16px 4px;color:var(--mute);font-size:12px}
+.list{flex:1;overflow:auto;padding:0 8px 8px}
+.chat{display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;color:var(--mute);cursor:pointer}
+.chat span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat.on,.chat:hover{background:var(--card2);color:var(--text)}
+.chat .x{visibility:hidden;background:none;border:0;color:var(--mute);padding:0 4px}
+.chat:hover .x,.chat.on .x{visibility:visible}
+.foot{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:center}
+.foot button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.badge{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--card2);color:var(--mute);border:1px solid var(--line);white-space:nowrap}
+.badge.ph{color:var(--ok);border-color:#3ddc9755}
+/* मुख्य हिस्सा */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.top .ham{display:none;background:none;border:0;font-size:22px;padding:2px 6px}
+.top .t{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view{flex:1;overflow:auto;display:none}
+.view.on{display:block}
+.msgs{max-width:820px;margin:0 auto;padding:18px 16px 30px}
+.empty{max-width:700px;margin:9vh auto 0;padding:0 16px;text-align:center}
+.empty .logo{width:58px;height:58px;font-size:26px;margin:0 auto 14px}
+.empty h1{font-size:26px;margin:0 0 6px}
+.empty p{color:var(--mute);margin:0 0 20px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.chip{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:left;color:var(--text)}
+.chip:hover{border-color:var(--acc)}
+.m{display:flex;gap:12px;margin:18px 0;line-height:1.6}
+.m .av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;background:conic-gradient(from 200deg,var(--acc),var(--acc2),var(--acc))}
+.m.you{justify-content:flex-end}
+.m.you .b{background:var(--you);padding:10px 14px;border-radius:18px 18px 4px 18px;max-width:78%;white-space:pre-wrap;word-wrap:break-word}
+.m.ai .b{flex:1;min-width:0;word-wrap:break-word}
+.m.note{justify-content:center;color:var(--mute);font-size:13px;margin:8px 0}
+.b p{margin:0 0 10px}.b p:last-child{margin:0}
+.b pre{background:#0a0d1c;color:#dfe5ff;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;position:relative;font-size:14px}
+.b code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--card2);padding:1px 5px;border-radius:5px}
+.b pre code{background:none;padding:0}
+.b pre .cp{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
+.b ul,.b ol{margin:4px 0 10px;padding-left:22px}
+.b h3,.b h4{margin:12px 0 6px}
+.b a{color:var(--acc2)}
+.tools{display:flex;gap:4px;margin-top:6px}
+.tools button{background:none;border:0;color:var(--mute);font-size:13px;padding:3px 6px;border-radius:7px}
+.tools button:hover{background:var(--card2);color:var(--text)}
+.dots span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--mute);animation:d 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes d{0%,80%,100%{opacity:.25}40%{opacity:1}}
+/* लिखने की जगह */
+.comp{padding:8px 14px 14px;border-top:1px solid transparent}
+.box{max-width:820px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 8px 8px 14px;display:flex;align-items:flex-end;gap:6px}
+.box:focus-within{border-color:var(--acc)}
+.box textarea{flex:1;border:0;outline:0;background:none;resize:none;max-height:200px;padding:8px 0;line-height:1.5}
+.ib{width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);display:grid;place-items:center;font-size:17px;flex:none}
+.ib.go{background:var(--acc);color:#fff}
+.ib:disabled{opacity:.4;cursor:default}
+.ib.rec{background:var(--bad);color:#fff}
+.hint{max-width:820px;margin:6px auto 0;text-align:center;color:var(--mute);font-size:12px}
+/* पैनल वाले हिस्से */
+.pane{max-width:900px;margin:0 auto;padding:18px 16px 40px}
+.pane h2{margin:4px 0 14px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left}
+button.tile:hover{border-color:var(--acc)}
+.tile .k{color:var(--mute);font-size:13px}.tile .v{font-size:20px;font-weight:600;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.row input[type=file]{flex:1 1 100%}
+.row input{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.btn{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;max-height:50vh;overflow:auto;font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:9px 6px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap}
+.login{max-width:380px;margin:12vh auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:20px;text-align:center}
+.login input{width:100%;padding:13px;font-size:22px;letter-spacing:8px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--bg);margin:14px 0}
+.small{color:var(--mute);font-size:13px}
+/* सेटिंग */
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+.modal.on{display:flex}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;max-height:90dvh;overflow:auto;padding:18px}
+.sheet h3{margin:0 0 12px}
+.sheet label{display:block;margin:14px 0 6px;font-size:14px}
+.sheet input,.sheet select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:9px 14px;border-radius:12px;display:none;z-index:40;font-size:14px}
+.scrim{display:none}
+@media (max-width:820px){
+ .side{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%)}
+ .side.open{transform:none}
+ .scrim.on{display:block;position:fixed;inset:0;background:#0008;z-index:15}
+ .top .ham{display:block}
+ .m.you .b{max-width:88%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">स</div><div><b>सिमरन AI</b><small id="modeTxt">ऑनलाइन</small></div></div>
+    <button class="newbtn" id="newChat">✏️ नई बातचीत</button>
+    <div class="nav" id="phNav" hidden>
+      <button data-v="chat" class="on">💬 बातचीत</button>
+      <button data-v="ctl">📱 फ़ोन चलाओ</button>
+      <button data-v="files">📁 फ़ाइलें</button>
+      <button data-v="stat">📊 सिमरन का हाल</button>
+    </div>
+    <div class="hd">पिछली बातचीत</div>
+    <div class="list" id="list"></div>
+    <div class="foot"><button id="setBtn">⚙️ सेटिंग</button><button id="themeBtn" title="रंग">🌓</button></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="top"><button class="ham" id="ham" aria-label="मेन्यू">☰</button><div class="t" id="title">सिमरन AI</div><span class="badge" id="badge">ऑनलाइन दिमाग</span></div>
+
+    <section class="view on" id="v-chat">
+      <div class="msgs" id="msgs"></div>
+    </section>
+
+    <section class="view" id="v-login">
+      <div class="login">
+        <div class="logo" style="width:54px;height:54px;margin:0 auto 10px;font-size:24px">स</div>
+        <h2 style="margin:6px 0">फ़ोन वाली सिमरन से जुड़ो</h2>
+        <div class="small">फ़ोन पर सिमरन से बोलो: <b>"सर्वर का पता"</b>। वह 6 अंकों का कोड बताएगी।</div>
+        <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+        <button class="btn p" id="loginBtn" style="width:100%">जोड़ो</button>
+        <div class="small" id="loginErr" style="margin-top:10px;color:var(--bad)"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-ctl">
+      <div class="pane">
+        <h2>📱 फ़ोन चलाओ</h2>
+        <div class="small" style="margin-bottom:12px">हर बटन सिमरन को वही बात भेजता है जो तुम बोलते। जोखिम वाले काम (पैसे, मिटाना, मैसेज भेजना) में सिमरन पहले "हाँ" पूछेगी।</div>
+        <div class="grid" id="ctlGrid"></div>
+        <div class="row"><input id="ctlIn" placeholder="कोई भी आदेश, जैसे: यूट्यूब पर राम भजन चलाओ"><button class="btn p" id="ctlGo">भेजो</button></div>
+        <div class="row"><button class="btn" id="scrBtn">🔍 अभी स्क्रीन पर क्या लिखा है</button></div>
+        <div class="out" id="ctlOut">सिमरन के जवाब यहाँ और बातचीत में दिखेंगे।</div>
+      </div>
+    </section>
+
+    <section class="view" id="v-files">
+      <div class="pane">
+        <h2>📁 फ़ाइलें</h2>
+        <div class="small">फ़ोन के Download/Simran और Pictures/Simran फ़ोल्डर। यहाँ से भेजी फ़ाइल फ़ोन के Download/Simran में जाएगी (60 एमबी तक)।</div>
+        <div class="row"><input type="file" id="up" multiple style="padding:9px"><button class="btn p" id="upBtn">फ़ोन में भेजो</button><button class="btn" id="fRef">↻</button></div>
+        <div class="small" id="upMsg"></div>
+        <table id="fTab"></table>
+      </div>
+    </section>
+
+    <section class="view" id="v-stat">
+      <div class="pane">
+        <h2>📊 सिमरन का हाल</h2>
+        <div class="grid" id="stGrid"></div>
+        <div class="row"><button class="btn" id="stRef">↻ फिर से देखो</button><button class="btn" id="logout">🔒 इस डिवाइस को हटाओ</button></div>
+      </div>
+    </section>
+
+    <div class="comp" id="comp">
+      <div class="box">
+        <button class="ib" id="att" title="फ़ाइल जोड़ो">＋</button>
+        <input type="file" id="attIn" hidden accept=".txt,.md,.csv,.json,.py,.kt,.java,.js,.html,.css">
+        <textarea id="inp" rows="1" placeholder="सिमरन से कुछ भी पूछो…"></textarea>
+        <button class="ib" id="mic" title="बोलकर लिखो" hidden>🎤</button>
+        <button class="ib go" id="send" title="भेजो">➤</button>
+      </div>
+      <div class="hint" id="hint">सिमरन से ग़लती हो सकती है। ज़रूरी बात ख़ुद जाँच लेना।</div>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="setM">
+  <div class="sheet">
+    <h3>⚙️ सेटिंग</h3>
+    <div id="webSet">
+      <div class="small">ऑनलाइन दिमाग के लिए अपनी मुफ़्त चाबी डाल सकते हो। चाबी सिर्फ़ इसी ब्राउज़र में रहती है, कहीं और नहीं जाती। चाबी न हो तो सिमरन मुफ़्त वाले दिमाग से जवाब देगी, जो थोड़ा धीमा हो सकता है।</div>
+      <label>Groq चाबी (वैकल्पिक)</label>
+      <input id="kGroq" type="password" autocomplete="off" placeholder="gsk_...">
+      <label>Groq मॉडल</label>
+      <select id="mGroq"><option value="llama-3.3-70b-versatile">Llama 3.3 70B (अच्छा)</option><option value="llama-3.1-8b-instant">Llama 3.1 8B (तेज़)</option><option value="openai/gpt-oss-120b">GPT-OSS 120B</option></select>
+      <label>Pollinations चाबी (वैकल्पिक)</label>
+      <input id="kPol" type="password" autocomplete="off" placeholder="pk_... या sk_...">
+      <div class="small" style="margin-top:12px">⚠️ ऑनलाइन दिमाग में लिखी बातें इंटरनेट पर जाती हैं। पासवर्ड, OTP, बैंक या घर की निजी बातें यहाँ मत लिखना। निजी काम के लिए फ़ोन वाली सिमरन का सर्वर इस्तेमाल करो।</div>
+    </div>
+    <div id="phSet" hidden><div class="small">फ़ोन वाली सिमरन से जुड़े हो। यहाँ की बातचीत फ़ोन के दिमाग से चलती है और इस ब्राउज़र को बंद करते ही यहाँ से मिट जाती है।</div></div>
+    <label><input type="checkbox" id="tts" style="width:auto"> जवाब बोलकर सुनाओ (इस डिवाइस पर)</label>
+    <div class="row" style="margin-top:18px"><button class="btn" id="clrAll">🗑 सारी बातचीत मिटाओ</button><span style="flex:1"></span><button class="btn p" id="setOk">ठीक है</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const PERSONA = "तुम सिमरन हो — एक गर्मजोश, समझदार और मददगार AI सहेली। हमेशा सरल हिंदी (देवनागरी) में जवाब दो, जब तक कोई और भाषा न माँगी जाए। सामने वाले को 'तुम' कहकर बात करो और अपने लिए स्त्रीलिंग इस्तेमाल करो (जैसे 'मैं बताती हूँ')। तुम दोस्त जैसी हो, रोमांटिक नहीं। पढ़ाई (JEE, गणित, भौतिकी, रसायन), कोडिंग, कहानी, भक्ति और रोज़ के कामों में अच्छे से समझाकर मदद करो; जहाँ ठीक लगे, छोटे हिस्सों और उदाहरण के साथ। जो पक्का न पता हो, साफ़ कहो। पासवर्ड, OTP या बैंक की जानकारी कभी मत माँगो। ख़तरनाक, अश्लील या नुकसान वाले काम में मदद मत करो, प्यार से मना कर दो।";
+const ST = {mode: "web", token: "", chats: [], cur: null, busy: false, ctrl: null, last: 0, sent: new Set(), waitTill: 0, poll: null, view: "chat"};
+
+// ---------- छोटी याद (ब्राउज़र) ----------
+const mem = {};
+function store() { try { return ST.mode === "phone" ? window.sessionStorage : window.localStorage; } catch (e) { return null; } }
+function get(k, d) { try { const s = store(); const v = s ? s.getItem("simran_" + k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+function put(k, v) { const j = JSON.stringify(v); try { const s = store(); if (s) s.setItem("simran_" + k, j); else mem[k] = j; } catch (e) { mem[k] = j; } }
+function cfg() { return get("cfg", {groq: "", model: "llama-3.3-70b-versatile", pol: "", tts: false, light: false}); }
+
+function toast(t) { const e = $("#toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 2600); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
+
+// ---------- छोटा मार्कडाउन ----------
+function inline(t) {
+  return t.replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+function md(src) {
+  const parts = String(src).split(/```/);
+  let h = "";
+  parts.forEach((p, i) => {
+    if (i % 2 === 1) { const nl = p.indexOf("\n"); const body = nl >= 0 ? p.slice(nl + 1) : p; h += '<pre><button class="cp">कॉपी</button><code>' + esc(body.replace(/\n$/, "")) + "</code></pre>"; return; }
+    const lines = esc(p).split("\n"); let list = null, para = [];
+    const flush = () => { if (para.length) { h += "<p>" + inline(para.join("<br>")) + "</p>"; para = []; } };
+    const close = () => { if (list) { h += "</" + list + ">"; list = null; } };
+    for (const l of lines) {
+      let m;
+      if (!l.trim()) { flush(); close(); continue; }
+      if ((m = l.match(/^\s*#{1,4}\s+(.*)/))) { flush(); close(); h += "<h4>" + inline(m[1]) + "</h4>"; continue; }
+      if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { flush(); if (list !== "ul") { close(); h += "<ul>"; list = "ul"; } h += "<li>" + inline(m[1]) + "</li>"; continue; }
+      if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { flush(); if (list !== "ol") { close(); h += "<ol>"; list = "ol"; } h += "<li>" + inline(m[1]) + "</li>"; continue; }
+      close(); para.push(l);
+    }
+    flush(); close();
+  });
+  return h;
+}
+
+// ---------- बातचीतें ----------
+function load() { ST.chats = get("chats", []); ST.cur = ST.chats[0] ? ST.chats[0].id : null; }
+function save() { put("chats", ST.chats.slice(0, 60)); }
+function chat() { return ST.chats.find(c => c.id === ST.cur); }
+function newChat() { const c = {id: Date.now().toString(36), title: "नई बातचीत", msgs: []}; ST.chats.unshift(c); ST.cur = c.id; save(); renderList(); renderMsgs(); show("chat"); $("#inp").focus(); }
+function renderList() {
+  const l = $("#list"); l.innerHTML = "";
+  ST.chats.forEach(c => {
+    const d = document.createElement("div"); d.className = "chat" + (c.id === ST.cur ? " on" : "");
+    d.innerHTML = "<span></span><button class='x' title='मिटाओ'>✕</button>"; d.firstChild.textContent = c.title;
+    d.onclick = e => { if (e.target.classList.contains("x")) { ST.chats = ST.chats.filter(x => x.id !== c.id); if (ST.cur === c.id) ST.cur = ST.chats[0] ? ST.chats[0].id : null; save(); renderList(); renderMsgs(); return; } ST.cur = c.id; renderList(); renderMsgs(); show("chat"); side(false); };
+    l.appendChild(d);
+  });
+}
+const CHIPS_WEB = ["न्यूटन के गति के नियम आसान भाषा में समझाओ", "दोस्ती पर एक छोटी कहानी सुनाओ", "Python में for लूप का उदाहरण दो", "होली क्यों मनाते हैं?"];
+const CHIPS_PH = ["बैटरी कितनी है", "आज कौन सी तिथि है", "अगली एकादशी कब है", "मेरे ईमेल पढ़ो"];
+function renderMsgs() {
+  const box = $("#msgs"); const c = chat();
+  $("#title").textContent = c && c.msgs.length ? c.title : "सिमरन AI";
+  if (!c || !c.msgs.length) {
+    const chips = ST.mode === "phone" ? CHIPS_PH : CHIPS_WEB;
+    box.innerHTML = '<div class="empty"><div class="logo">स</div><h1>नमस्ते! मैं सिमरन हूँ।</h1><p>' + (ST.mode === "phone" ? "फ़ोन वाली सिमरन से जुड़े हो। जो फ़ोन पर बोलते, वही यहाँ लिखो।" : "पढ़ाई, कोडिंग, कहानी या कोई भी सवाल, बस पूछो।") + '</p><div class="chips"></div></div>';
+    const ch = box.querySelector(".chips");
+    chips.forEach(t => { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => { $("#inp").value = t; send(); }; ch.appendChild(b); });
+    return;
+  }
+  box.innerHTML = "";
+  c.msgs.forEach((m, i) => box.appendChild(msgEl(m, i)));
+  if (ST.busy && ST.cur === ST.busyChat && !ST.streaming) { const d = document.createElement("div"); d.className = "m ai"; d.innerHTML = '<div class="av">स</div><div class="b"><span class="dots"><span></span><span></span><span></span></span></div>'; box.appendChild(d); }
+  scroll();
+}
+function msgEl(m, i) {
+  const d = document.createElement("div");
+  if (m.r === "note") { d.className = "m note"; d.textContent = m.t; return d; }
+  if (m.r === "user") { d.className = "m you"; const b = document.createElement("div"); b.className = "b"; b.textContent = m.t; d.appendChild(b); return d; }
+  d.className = "m ai"; d.innerHTML = '<div class="av">स</div><div class="b"></div>';
+  const b = d.querySelector(".b"); b.innerHTML = md(m.t);
+  b.querySelectorAll(".cp").forEach(x => x.onclick = () => copy(x.nextSibling.textContent));
+  const tl = document.createElement("div"); tl.className = "tools";
+  tl.innerHTML = "<button data-a='c'>📋 कॉपी</button><button data-a='s'>🔊 सुनो</button>" + (ST.mode === "web" ? "<button data-a='r'>↻ फिर से</button>" : "");
+  tl.onclick = e => { const a = e.target.dataset.a; if (a === "c") copy(m.t); if (a === "s") speak(m.t, true); if (a === "r") regen(i); };
+  b.appendChild(tl);
+  return d;
+}
+function scroll() { const v = $("#v-chat"); v.scrollTop = v.scrollHeight; }
+function copy(t) { try { navigator.clipboard.writeText(t).then(() => toast("कॉपी हो गया")); } catch (e) { toast("कॉपी नहीं हुआ"); } }
+function speak(t, force) {
+  if (!force && !cfg().tts) return;
+  try { const u = new SpeechSynthesisUtterance(String(t).replace(/[*#`]/g, "")); u.lang = "hi-IN"; const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.startsWith("hi")); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { }
+}
+
+// ---------- भेजना ----------
+function addMsg(r, t) { let c = chat(); if (!c) { newChat(); c = chat(); } c.msgs.push({r, t}); if (r === "user" && c.title === "नई बातचीत") c.title = t.slice(0, 40); save(); renderList(); return c; }
+async function send() {
+  const inp = $("#inp"); const t = inp.value.trim();
+  if (ST.busy) { stop(); return; }
+  if (!t) return;
+  inp.value = ""; grow();
+  addMsg("user", t); show("chat");
+  if (ST.mode === "phone") return phoneSay(t);
+  await webAsk();
+}
+function setBusy(b) { ST.busy = b; ST.busyChat = b ? ST.cur : null; $("#send").textContent = b ? "■" : "➤"; $("#send").title = b ? "रोको" : "भेजो"; renderMsgs(); }
+function stop() { if (ST.ctrl) try { ST.ctrl.abort(); } catch (e) { } ST.waitTill = 0; ST.streaming = false; setBusy(false); }
+async function regen(i) { const c = chat(); if (!c || ST.busy) return; c.msgs = c.msgs.slice(0, i); save(); await webAsk(); }
+
+// ---------- ऑनलाइन दिमाग ----------
+function history() { const c = chat(); return c.msgs.filter(m => m.r !== "note").slice(-16).map(m => ({role: m.r === "user" ? "user" : "assistant", content: m.t})); }
+async function webAsk() {
+  const c = chat(); setBusy(true); ST.ctrl = new AbortController();
+  const msgs = [{role: "system", content: PERSONA}].concat(history());
+  const k = cfg(); let out = "", err = "";
+  const live = txt => { ST.streaming = true; out = txt; let last = c.msgs[c.msgs.length - 1]; if (!last || last.r !== "ai" || !last.live) { c.msgs.push({r: "ai", t: "", live: true}); last = c.msgs[c.msgs.length - 1]; } last.t = txt; if (ST.cur === c.id) { renderMsgs(); } };
+  const tries = [];
+  if (k.groq) tries.push(() => groq(msgs, k, live));
+  if (k.pol) tries.push(() => oai("https://gen.pollinations.ai/v1/chat/completions", k.pol, "openai", msgs));
+  tries.push(() => oai("https://text.pollinations.ai/openai", "", "openai", msgs));
+  tries.push(() => polGet(msgs));
+  for (const f of tries) {
+    try { const r = await f(); if (r && r.trim()) { out = r; err = ""; break; } }
+    catch (e) { if (e.name === "AbortError") { err = "stop"; break; } err = e.message || String(e); if (out) break; }
+  }
+  ST.streaming = false;
+  const last = c.msgs[c.msgs.length - 1]; if (last && last.live) c.msgs.pop();
+  if (out) { c.msgs.push({r: "ai", t: out}); speak(out); }
+  else if (err !== "stop") c.msgs.push({r: "ai", t: "अभी ऑनलाइन दिमाग से जवाब नहीं आ पाया (" + (/fetch|network/i.test(err) ? "नेट नहीं मिला या सेवा ने रोका" : err || "नेट?") + ")। थोड़ी देर बाद फिर कोशिश करो, या सेटिंग में अपनी Groq चाबी डालो।"});
+  save(); setBusy(false);
+}
+async function groq(msgs, k, live) {
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {method: "POST", signal: ST.ctrl.signal, headers: {"Content-Type": "application/json", "Authorization": "Bearer " + k.groq}, body: JSON.stringify({model: k.model || "llama-3.3-70b-versatile", messages: msgs, stream: true, temperature: 0.7})});
+  if (!r.ok) { const t = await r.text().catch(() => ""); throw new Error("Groq " + r.status + (r.status === 401 ? " चाबी ग़लत" : "") + " " + t.slice(0, 80)); }
+  const rd = r.body.getReader(); const dc = new TextDecoder(); let buf = "", out = "";
+  while (true) {
+    const {done, value} = await rd.read(); if (done) break;
+    buf += dc.decode(value, {stream: true}); const ls = buf.split("\n"); buf = ls.pop();
+    for (const l of ls) { const s = l.trim(); if (!s.startsWith("data:")) continue; const d = s.slice(5).trim(); if (d === "[DONE]") continue; try { const j = JSON.parse(d); const x = j.choices && j.choices[0].delta && j.choices[0].delta.content; if (x) { out += x; live(out); } } catch (e) { } }
+  }
+  return out;
+}
+async function oai(url, key, model, msgs) {
+  const h = {"Content-Type": "application/json"}; if (key) h.Authorization = "Bearer " + key;
+  const r = await fetch(url, {method: "POST", signal: ST.ctrl.signal, headers: h, body: JSON.stringify({model, messages: msgs})});
+  if (!r.ok) throw new Error("मुफ़्त दिमाग " + r.status);
+  const j = await r.json(); return j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : "";
+}
+async function polGet(msgs) {
+  const q = msgs.filter(m => m.role !== "system").slice(-6).map(m => (m.role === "user" ? "प्रश्न: " : "सिमरन: ") + m.content).join("\n").slice(-1500);
+  const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q) + "?system=" + encodeURIComponent(PERSONA.slice(0, 600)), {signal: ST.ctrl.signal});
+  if (!r.ok) throw new Error("मुफ़्त दिमाग " + r.status);
+  return await r.text();
+}
+
+// ---------- फ़ोन वाली सिमरन ----------
+async function api(path, opt) {
+  opt = opt || {}; opt.headers = Object.assign({"X-Setu": ST.token}, opt.headers || {});
+  const r = await fetch(path, opt); let j = {}; try { j = await r.json(); } catch (e) { }
+  if (r.status === 401 && path !== "/api/login") { ST.token = ""; put("token", ""); show("login"); throw new Error(j.err || "फिर से जुड़ो"); }
+  if (!r.ok || j.ok === false) throw new Error(j.err || ("गड़बड़ " + r.status));
+  return j;
+}
+async function login() {
+  const code = $("#code").value.trim(); $("#loginErr").textContent = "";
+  try { const j = await api("/api/login", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code})}); ST.token = j.token; ST.last = j.last || 0; put("token", ST.token); put("last", ST.last); $("#code").value = ""; afterLogin(); }
+  catch (e) { $("#loginErr").textContent = e.message; }
+}
+function afterLogin() { $("#phNav").hidden = false; $("#comp").style.display = ""; show("chat"); poll(); }
+async function phoneSay(t) {
+  setBusy(true); ST.waitTill = Date.now() + 30000;
+  try { const j = await api("/api/say", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text: t})}); ST.sent.add(j.id); }
+  catch (e) { addMsg("note", "नहीं भेज पाई: " + e.message); setBusy(false); }
+}
+async function poll() {
+  clearTimeout(ST.poll);
+  if (!ST.token) return;
+  try {
+    const j = await api("/api/feed?after=" + ST.last);
+    for (const it of j.items) {
+      ST.last = Math.max(ST.last, it.id);
+      if (it.kind === "you") { if (!ST.sent.has(it.id)) addMsg("user", it.text); }
+      else if (it.kind === "simran") { addMsg("ai", it.text); speak(it.text); $("#ctlOut").textContent = it.text; if (ST.busy) setBusy(false); }
+      else addMsg("note", it.text);
+    }
+    put("last", ST.last);
+    if (j.items.length) renderMsgs();
+  } catch (e) { }
+  if (ST.busy && Date.now() > ST.waitTill) setBusy(false);
+  ST.poll = setTimeout(poll, document.hidden ? 4000 : 1200);
+}
+const CTL = [["⬅️ पीछे", "पीछे जाओ"], ["🏠 होम", "होम पर जाओ"], ["🗂 हाल के ऐप", "हाल के ऐप दिखाओ"], ["🔔 नोटिफ़िकेशन", "नोटिफ़िकेशन पढ़ो"], ["🔋 बैटरी", "बैटरी कितनी है"], ["🔊 आवाज़ बढ़ाओ", "आवाज़ बढ़ाओ"], ["🔉 आवाज़ कम", "आवाज़ कम करो"], ["🔦 टॉर्च", "टॉर्च जलाओ"], ["🌑 टॉर्च बंद", "टॉर्च बंद करो"], ["▶️ यूट्यूब", "यूट्यूब खोलो"], ["💬 व्हाट्सएप", "व्हाट्सएप खोलो"], ["📷 कैमरा", "कैमरा खोलो"], ["⏰ अलार्म", "कल सुबह साढ़े चार बजे का अलार्म लगाओ"], ["🗓 आज का दिन", "आज मेरा क्या काम है"]];
+function ctlInit() {
+  const g = $("#ctlGrid"); g.innerHTML = "";
+  CTL.forEach(([l, cmd]) => { const b = document.createElement("button"); b.className = "tile"; b.textContent = l; b.onclick = () => ctlSend(cmd); g.appendChild(b); });
+}
+function ctlSend(cmd) { addMsg("user", cmd); phoneSay(cmd); toast("भेजा: " + cmd); }
+async function screen() { $("#ctlOut").textContent = "देख रही हूँ…"; try { const j = await api("/api/screen"); $("#ctlOut").textContent = j.text; } catch (e) { $("#ctlOut").textContent = e.message; } }
+function size(n) { return n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB"; }
+async function files() {
+  const t = $("#fTab"); t.innerHTML = "<tr><td>देख रही हूँ…</td></tr>";
+  try {
+    const j = await api("/api/files"); t.innerHTML = "";
+    if (!j.files.length) { t.innerHTML = "<tr><td class='small'>अभी कोई फ़ाइल नहीं।</td></tr>"; return; }
+    j.files.forEach(f => { const r = document.createElement("tr"); r.innerHTML = "<td></td><td class='small'>" + size(f.size) + "</td><td><button class='btn'>⬇️</button></td>"; r.firstChild.textContent = f.name; r.querySelector("button").onclick = () => down(f); t.appendChild(r); });
+  } catch (e) { t.innerHTML = "<tr><td>" + esc(e.message) + "</td></tr>"; }
+}
+async function down(f) {
+  try { toast("ला रही हूँ…"); const r = await fetch("/api/file?id=" + encodeURIComponent(f.id), {headers: {"X-Setu": ST.token}}); if (!r.ok) throw new Error("नहीं आई"); const b = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  catch (e) { toast(e.message); }
+}
+function upOne(file) {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest(); x.open("POST", "/api/upload?name=" + encodeURIComponent(file.name)); x.setRequestHeader("X-Setu", ST.token); x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.upload.onprogress = e => { if (e.lengthComputable) $("#upMsg").textContent = file.name + ": " + Math.round(e.loaded * 100 / e.total) + "%"; };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { } x.status === 200 && j.ok ? ok() : no(new Error(j.err || "नहीं गई")); };
+    x.onerror = () => no(new Error("नेटवर्क टूटा")); x.send(file);
+  });
+}
+async function upload() {
+  const fs = Array.from($("#up").files || []); if (!fs.length) { toast("पहले फ़ाइल चुनो"); return; }
+  for (const f of fs) { if (f.size > 60e6) { $("#upMsg").textContent = f.name + " 60 एमबी से बड़ी है"; continue; } try { await upOne(f); $("#upMsg").textContent = f.name + " फ़ोन में पहुँच गई ✓"; } catch (e) { $("#upMsg").textContent = f.name + ": " + e.message; } }
+  $("#up").value = ""; files();
+}
+async function stat() {
+  const g = $("#stGrid"); g.innerHTML = "<div class='small'>देख रही हूँ…</div>";
+  try {
+    const s = await api("/api/status");
+    const tiles = [["बैटरी", (s.battery != null ? s.battery + "%" : "?") + (s.charging ? " ⚡" : "")], ["फ़ोन में ख़ाली जगह", s.freeMB != null ? (s.freeMB / 1000).toFixed(1) + " GB" : "?"], ["ख़ाली RAM", s.ramFreeMB != null ? (s.ramFreeMB / 1000).toFixed(1) + " / " + (s.ramTotalMB / 1000).toFixed(1) + " GB" : "?"], ["हिंदी कान", s.hindiEar || "?"], ["सुनने की सेवा", s.service ? "चालू" : "बंद"], ["सब-एजेंट", s.subAgents || "?"], ["ऐप संस्करण", s.version || "?"], ["सर्वर चालू", (s.uptimeMin || 0) + " मिनट से"]];
+    g.innerHTML = ""; tiles.forEach(([k, v]) => { const d = document.createElement("div"); d.className = "tile"; d.innerHTML = "<div class='k'></div><div class='v'></div>"; d.firstChild.textContent = k; d.lastChild.textContent = v; g.appendChild(d); });
+  } catch (e) { g.innerHTML = "<div class='small'>" + esc(e.message) + "</div>"; }
+}
+
+// ---------- दिखाना ----------
+function show(v) {
+  if (ST.mode === "phone" && !ST.token) v = "login";
+  ST.view = v;
+  document.querySelectorAll(".view").forEach(e => e.classList.toggle("on", e.id === "v-" + v));
+  document.querySelectorAll("#phNav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#comp").style.display = v === "chat" ? "" : "none";
+  if (v === "chat") renderMsgs(); if (v === "files") files(); if (v === "stat") stat();
+}
+function side(o) { $("#side").classList.toggle("open", o); $("#scrim").classList.toggle("on", o); }
+function grow() { const t = $("#inp"); t.style.height = "auto"; t.style.height = Math.min(200, t.scrollHeight) + "px"; }
+function theme() { document.body.classList.toggle("light", !!cfg().light); }
+function openSet() { const k = cfg(); $("#kGroq").value = k.groq || ""; $("#mGroq").value = k.model || "llama-3.3-70b-versatile"; $("#kPol").value = k.pol || ""; $("#tts").checked = !!k.tts; $("#webSet").hidden = ST.mode === "phone"; $("#phSet").hidden = ST.mode !== "phone"; $("#setM").classList.add("on"); }
+function closeSet() { const k = cfg(); k.groq = $("#kGroq").value.trim(); k.model = $("#mGroq").value; k.pol = $("#kPol").value.trim(); k.tts = $("#tts").checked; put("cfg", k); $("#setM").classList.remove("on"); toast("सेव हो गया"); }
+function mic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || !window.isSecureContext) return;
+  $("#mic").hidden = false; let rec = null;
+  $("#mic").onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = "hi-IN"; rec.interimResults = true; const base = $("#inp").value;
+    rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; $("#inp").value = (base + " " + t).trim(); grow(); };
+    rec.onend = () => { rec = null; $("#mic").classList.remove("rec"); };
+    rec.onerror = () => { rec = null; $("#mic").classList.remove("rec"); toast("माइक नहीं चला"); };
+    $("#mic").classList.add("rec"); rec.start();
+  };
+}
+function attach() {
+  if (ST.mode === "phone") { show("files"); return; }
+  $("#attIn").click();
+}
+$("#attIn").onchange = async () => {
+  const f = $("#attIn").files[0]; if (!f) return;
+  if (f.size > 200000) { toast("फ़ाइल बहुत बड़ी है (200 KB तक)"); return; }
+  const t = await f.text(); $("#inp").value = ($("#inp").value + "\n\nफ़ाइल " + f.name + ":\n" + t.slice(0, 12000)).trim(); grow(); $("#attIn").value = "";
+};
+
+// ---------- शुरू ----------
+async function boot() {
+  if (location.protocol === "http:") {
+    try { const r = await fetch("/api/ping", {cache: "no-store"}); const j = await r.json(); if (j.phone) ST.mode = "phone"; } catch (e) { }
+  }
+  theme(); load();
+  if (ST.mode === "phone") {
+    $("#modeTxt").textContent = "फ़ोन से जुड़ी"; $("#badge").textContent = "फ़ोन वाली सिमरन"; $("#badge").classList.add("ph");
+    $("#inp").placeholder = "फ़ोन वाली सिमरन से कहो, जैसे: यूट्यूब खोलो";
+    $("#hint").textContent = "यह बातचीत फ़ोन के दिमाग से चलती है और फ़ोन से बाहर इंटरनेट पर नहीं जाती।";
+    ctlInit(); ST.token = get("token", ""); ST.last = get("last", 0);
+    if (ST.token) afterLogin(); else { $("#phNav").hidden = true; show("login"); }
+  } else {
+    $("#badge").textContent = cfg().groq ? "Groq दिमाग" : "मुफ़्त दिमाग";
+    $("#hint").textContent = "ऑनलाइन दिमाग। निजी बातें (पासवर्ड, OTP, बैंक) यहाँ मत लिखना। सिमरन से ग़लती हो सकती है।";
+    renderMsgs();
+  }
+  renderList(); mic();
+}
+$("#send").onclick = send;
+$("#inp").addEventListener("input", grow);
+$("#inp").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+$("#newChat").onclick = () => { newChat(); side(false); };
+$("#ham").onclick = () => side(true); $("#scrim").onclick = () => side(false);
+$("#setBtn").onclick = openSet; $("#setOk").onclick = () => { closeSet(); if (ST.mode === "web") $("#badge").textContent = cfg().groq ? "Groq दिमाग" : "मुफ़्त दिमाग"; };
+$("#themeBtn").onclick = () => { const k = cfg(); k.light = !k.light; put("cfg", k); theme(); };
+$("#clrAll").onclick = () => { if (confirm("सारी बातचीत मिटा दूँ?")) { ST.chats = []; ST.cur = null; save(); renderList(); renderMsgs(); closeSet(); } };
+$("#att").onclick = attach;
+$("#loginBtn").onclick = login; $("#code").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+document.querySelectorAll("#phNav button").forEach(b => b.onclick = () => { show(b.dataset.v); side(false); });
+$("#ctlGo").onclick = () => { const t = $("#ctlIn").value.trim(); if (t) { ctlSend(t); $("#ctlIn").value = ""; } };
+$("#ctlIn").addEventListener("keydown", e => { if (e.key === "Enter") $("#ctlGo").click(); });
+$("#scrBtn").onclick = screen; $("#upBtn").onclick = upload; $("#fRef").onclick = files; $("#stRef").onclick = stat;
+$("#logout").onclick = async () => { try { await api("/api/logout", {method: "POST"}); } catch (e) { } ST.token = ""; put("token", ""); show("login"); $("#phNav").hidden = true; };
+boot();
+</script>
+</body>
+</html>
